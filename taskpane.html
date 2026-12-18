@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tagra Mail Tracker</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 16px; color: #1f2933; font-size: 14px; }
+    h1 { font-size: 16px; margin: 0 0 12px; }
+    .status { padding: 10px 12px; border-radius: 6px; background: #e8f5ee; color: #135c37; margin-bottom: 14px; }
+    .status.off { background: #fdf1e7; color: #8a4b10; }
+    label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+    p.note { color: #5f6b76; font-size: 12px; line-height: 1.45; }
+    a { color: #0f5fa6; }
+  </style>
+</head>
+<body>
+  <h1>Tagra Mail Tracker</h1>
+  <div id="status" class="status">Tracking is on for this email.</div>
+  <label><input type="checkbox" id="noTrack" /> Don't track this email</label>
+  <p class="note">Delivery and opens appear in <a href="https://tagracrm.com" target="_blank" rel="noopener">tagracrm.com</a> &rarr; Email Tracking a few minutes after sending.</p>
+  <p class="note">Opens are counted when the recipient's mail app loads images. Apple Mail can show opens that didn't happen, and some company mail systems block images, which hides real opens.</p>
+  <script>
+    Office.onReady(function () {
+      var item = Office.context.mailbox.item;
+      var box = document.getElementById("noTrack");
+      var status = document.getElementById("status");
+      function render(off) {
+        box.checked = off;
+        status.textContent = off ? "Tracking is off for this email." : "Tracking is on for this email.";
+        status.className = off ? "status off" : "status";
+      }
+      if (!item.sessionData) { status.textContent = "This Outlook version can't turn tracking off per email."; box.disabled = true; return; }
+      item.sessionData.getAsync("tagraNoTrack", function (r) { render(r.status === Office.AsyncResultStatus.Succeeded && r.value === "1"); });
+      box.addEventListener("change", function () {
+        var off = box.checked;
+        item.sessionData.setAsync("tagraNoTrack", off ? "1" : "0", function () { render(off); });
+      });
+    });
+  </script>
+</body>
+</html>
