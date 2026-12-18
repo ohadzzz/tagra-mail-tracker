@@ -1,17 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Tagra Mail Tracker - Outlook add-in manifest (XML / add-in only manifest)
-  Hosted files: https://ohadzzz.github.io/tagra-mail-tracker/
-  Deploy: Microsoft 365 admin center > Settings > Integrated apps > Upload custom apps > Office Add-in
-          > "Provide link to manifest file" or upload this file; assign to ohad@tagra.com only.
--->
-<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
-           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
-           xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
-           xsi:type="MailApp">
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0" xsi:type="MailApp">
   <Id>74010a38-d471-4778-af6a-83847af3f51c</Id>
-  <Version>1.0.1.0</Version>
+  <Version>1.0.2.0</Version>
   <ProviderName>Tagra</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Tagra Mail Tracker"/>
@@ -20,7 +10,7 @@
   <HighResolutionIconUrl DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/icon-128.png"/>
   <SupportUrl DefaultValue="https://tagracrm.com"/>
   <AppDomains>
-    <AppDomain>https://tagracrm.com</AppDomain>
+    <AppDomain>https://tagracrm.base44.app</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Mailbox"/>
@@ -43,7 +33,6 @@
     <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
   </Rule>
   <DisableEntityHighlighting>false</DisableEntityHighlighting>
-
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
     <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
       <Requirements>
@@ -53,64 +42,66 @@
       </Requirements>
       <Hosts>
         <Host xsi:type="MailHost">
+          <!-- Specifies the event-based activation runtime. -->
+          <!-- For more information, see https://learn.microsoft.com/office/dev/add-ins/outlook/autolaunch. -->
           <Runtimes>
-            <!-- HTML page for Outlook on the web / new Outlook / Mac; JS file for classic Outlook on Windows -->
+            <!-- HTML file that references the JavaScript event handlers. This is used by Outlook on the web and on Mac, and in new Outlook on Windows. -->
             <Runtime resid="WebViewRuntime.Url">
+              <!-- JavaScript file that contains the event handlers. This is used by classic Outlook on Windows. -->
               <Override type="javascript" resid="JSRuntime.Url"/>
             </Runtime>
           </Runtimes>
           <DesktopFormFactor>
-            <!-- Compose-window button: shows tracking status and a "don't track this email" switch -->
             <ExtensionPoint xsi:type="MessageComposeCommandSurface">
               <OfficeTab id="TabDefault">
-                <Group id="tagraTrackerGroup">
-                  <Label resid="Group.Label"/>
-                  <Control xsi:type="Button" id="tagraTrackerButton">
-                    <Label resid="Button.Label"/>
+                <Group id="msgComposeGroup">
+                  <Label resid="GroupLabel" />
+                  <Control xsi:type="Button" id="msgComposeOpenPaneButton">
+                    <Label resid="TaskpaneButton.Label" />
                     <Supertip>
-                      <Title resid="Button.Label"/>
-                      <Description resid="Button.Tooltip"/>
+                      <Title resid="TaskpaneButton.Label" />
+                      <Description resid="TaskpaneButton.Tooltip" />
                     </Supertip>
                     <Icon>
-                      <bt:Image size="16" resid="Icon.16"/>
-                      <bt:Image size="32" resid="Icon.32"/>
-                      <bt:Image size="80" resid="Icon.80"/>
+                      <bt:Image size="16" resid="Icon.16x16" />
+                      <bt:Image size="32" resid="Icon.32x32" />
+                      <bt:Image size="80" resid="Icon.80x80" />
                     </Icon>
                     <Action xsi:type="ShowTaskpane">
-                      <SourceLocation resid="Taskpane.Url"/>
+                      <SourceLocation resid="Taskpane.Url" />
                     </Action>
                   </Control>
                 </Group>
               </OfficeTab>
             </ExtensionPoint>
-
-            <!-- Runs automatically on every Send -->
+            <!-- Configures the add-in to launch when the specified events occur. -->
             <ExtensionPoint xsi:type="LaunchEvent">
               <LaunchEvents>
                 <LaunchEvent Type="OnMessageSend" FunctionName="onMessageSendHandler" SendMode="PromptUser"/>
               </LaunchEvents>
-              <SourceLocation resid="WebViewRuntime.Url"/>
+              <!-- Identifies the runtime to be used by the add-in (also referenced by the Runtime element). -->
+              <SourceLocation resid="WebViewRuntime.Url" />
             </ExtensionPoint>
           </DesktopFormFactor>
         </Host>
       </Hosts>
       <Resources>
         <bt:Images>
-          <bt:Image id="Icon.16" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/icon-16.png"/>
-          <bt:Image id="Icon.32" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/icon-32.png"/>
-          <bt:Image id="Icon.80" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/icon-80.png"/>
+          <bt:Image id="Icon.16x16" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/icon-16.png"/>
+          <bt:Image id="Icon.32x32" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/icon-32.png"/>
+          <bt:Image id="Icon.80x80" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/icon-80.png"/>
         </bt:Images>
         <bt:Urls>
-          <bt:Url id="WebViewRuntime.Url" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/commands.html"/>
           <bt:Url id="JSRuntime.Url" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/commands.js"/>
           <bt:Url id="Taskpane.Url" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/taskpane.html"/>
+          <bt:Url id="WebViewRuntime.Url" DefaultValue="https://ohadzzz.github.io/tagra-mail-tracker/commands.html"/>
         </bt:Urls>
         <bt:ShortStrings>
-          <bt:String id="Group.Label" DefaultValue="Tagra"/>
-          <bt:String id="Button.Label" DefaultValue="Tracking"/>
+          <bt:String id="GroupLabel" DefaultValue="Tagra"/>
+          <bt:String id="TaskpaneButton.Label" DefaultValue="Tracking"/>
         </bt:ShortStrings>
         <bt:LongStrings>
-          <bt:String id="Button.Tooltip" DefaultValue="See tracking status for this email, or turn tracking off for this one email."/>
+          <bt:String id="TaskpaneButton.Tooltip" DefaultValue="See tracking status, or turn tracking off for this one email."/>
         </bt:LongStrings>
       </Resources>
     </VersionOverrides>
